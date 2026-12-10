@@ -40,7 +40,7 @@ type Booster = {
 
 type BoosterCache = {
 	activators: { [BasePart]: () -> () },
-	boosters: { Booster },
+	boosters: { [Booster]: boolean },
 	activeBoosters: { [string]: Booster? },
 }
 
@@ -145,7 +145,7 @@ function Booster.Run(scope: _T.Scope, utility: _T.Utility)
 		overlapParams.CollisionGroup = ""
 		overlapParams.ExcludeInstances = {CharacterUtil.getCharacter().character :: Instance}
 		local characterHitboxParts = CharacterUtil.getHitbox("StaticWholeBody")
-		
+
 		scope:add(player.CharacterAdded:Connect(function(char: Model)
 			char:WaitForChild("_HITBOX")
 			overlapParams.ExcludeInstances = {char :: Instance}
@@ -154,7 +154,7 @@ function Booster.Run(scope: _T.Scope, utility: _T.Utility)
 
 		local lastTick = os.clock()
 		local fpsCap = 1 / 60
-		
+
 		scope.rootScope:add(RunService.Heartbeat:Connect(function(deltaTime: number)
 			--> Cap loop to 60fps
 			local currentTick = os.clock()
@@ -163,10 +163,15 @@ function Booster.Run(scope: _T.Scope, utility: _T.Utility)
 			end
 			lastTick = currentTick
 			
-			if not cache.boosters[1] then
+			local isThereABooster = false
+			for _ in cache.boosters do
+				isThereABooster = true
+				break
+			end
+			if not isThereABooster then
 				return
 			end
-			
+
 			debug.profilebegin("Booster -> Update")
 
 			--> Get touching parts and determine if any zone boosters are being touched
@@ -178,7 +183,7 @@ function Booster.Run(scope: _T.Scope, utility: _T.Utility)
 			end
 
 			local touchingBoosters: { Booster } = {}
-			for _, booster in cache.boosters do
+			for booster in cache.boosters do
 				if
 					touchingParts[booster.hitbox]
 				then
@@ -311,32 +316,23 @@ function Booster.Run(scope: _T.Scope, utility: _T.Utility)
 		})
 		return
 	end
-	
+
 	if configuration.Mode ~= "Default" then
 		if ClientObjectUtil.isInstanceActive(scope, boosterData.hitbox) then
-			table.insert(cache.boosters, boosterData)
+			cache.boosters[boosterData] = true
 		end
-		
+
 		ClientObjectUtil.listenInstanceActive(scope, boosterData.hitbox, nil, function(active)
 			if active then
-				if table.find(cache.boosters, boosterData) then
-					return
-				end
-				table.insert(cache.boosters, boosterData)
+				cache.boosters[boosterData] = true
 			else
-				local boosterDataSlot = table.find(cache.boosters, boosterData)
-				if boosterDataSlot then
-					table.remove(cache.boosters, boosterDataSlot)
-				end
+				cache.boosters[boosterData] = nil
 			end
 		end)
 	end
 
 	scope:add(function()
-		local boosterDataSlot = table.find(cache.boosters, boosterData)
-		if boosterDataSlot then
-			table.remove(cache.boosters, boosterDataSlot)
-		end
+		cache.boosters[boosterData] = nil
 	end)
 end
 
