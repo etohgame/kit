@@ -146,7 +146,7 @@ function Booster.Run(scope: _T.Scope, utility: _T.Utility)
 		overlapParams.ExcludeInstances = {CharacterUtil.getCharacter().character :: Instance}
 		local characterHitboxParts = CharacterUtil.getHitbox("StaticWholeBody")
 
-		scope:add(player.CharacterAdded:Connect(function(char: Model)
+		scope.rootScope:add(player.CharacterAdded:Connect(function(char: Model)
 			char:WaitForChild("_HITBOX")
 			overlapParams.ExcludeInstances = {char :: Instance}
 			characterHitboxParts = CharacterUtil.getHitbox("StaticWholeBody")
