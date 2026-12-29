@@ -5,7 +5,7 @@
 ⚠️  WARNING - PLEASE READ! ⚠️
 =-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
 
-If you are submitting to EToH: 
+If you are submitting to EToH:
 
 PLEASE, **DO NOT** make any script edits to this script.
 To make a script edit, please read the following:
@@ -22,8 +22,8 @@ local tableUtil = require(ReplicatedStorage.Framework.Kit.Utility.Table)
 local mergeTable = tableUtil.Merge
 
 type PropertyMethods = HierarchyMethods & {
-	Property: <Self>(self: Self, property: string) -> any,
-	Event: <Self>(self: Self, event: string) -> RBXScriptSignal,
+	Property: (self: HierarchyMethods, property: string) -> any,
+	Event: (self: HierarchyMethods, event: string) -> RBXScriptSignal,
 }
 
 export type Evaluator = {
@@ -120,54 +120,56 @@ local function getHierarchy(self: any): { { [string]: any } }
 	end
 	return self.hierarchy
 end
-local methods = {
-	FindChild = function<Self>(self: Self, name: string): Self
-		table.insert(getHierarchy(self), { name = name })
-		return self
-	end,
 
-	FindDescendant = function<Self>(self: Self, name: string): Self
-		table.insert(getHierarchy(self), { name = name, descendant = true })
-		return self
-	end,
-
-	FindChildOfClass = function<Self>(self: Self, class: string): Self
-		table.insert(getHierarchy(self), { class = class })
-		return self
-	end,
-
-	FindDescendantOfClass = function<Self>(self: Self, class: string): Self
-		table.insert(getHierarchy(self), { class = class, descendant = true })
-		return self
-	end,
-
-	FindAncestor = function<Self>(self: Self, name: string): Self
-		table.insert(getHierarchy(self), { ancestor = name })
-		return self
-	end,
-
-	FindAncestorOfClass = function<Self>(self: Self, class: string): Self
-		table.insert(getHierarchy(self), { classAncestor = class })
-		return self
-	end,
-
-	Parent = function<Self>(self: Self): Self
-		table.insert(getHierarchy(self), { parent = true })
-		return self
-	end,
-
-	GetChildren = function<Self>(self: Self): any
-		table.insert(getHierarchy(self), { children = true })
-		return self
-	end,
-
-	GetDescendants = function<Self>(self: Self): any
-		table.insert(getHierarchy(self), { descendants = true })
-		return self
-	end,
-}
---methods.__index = methods
+local methods = {}
 type HierarchyMethods = typeof(methods)
+
+function methods:FindChild(name: string): HierarchyMethods & InstanceFormat
+	table.insert(getHierarchy(self), { name = name })
+	return self
+end
+
+function methods:FindDescendant(name: string) : HierarchyMethods & InstanceFormat
+	table.insert(getHierarchy(self), { name = name, descendant = true })
+	return self
+end
+
+function methods:FindChildOfClass(class: string) : HierarchyMethods & InstanceFormat
+	table.insert(getHierarchy(self), { class = class })
+	return self
+end
+
+function methods:FindDescendantOfClass(class: string) : HierarchyMethods & InstanceFormat
+	table.insert(getHierarchy(self), { class = class, descendant = true })
+	return self
+end
+
+function methods:FindAncestor(name: string) : HierarchyMethods & InstanceFormat
+	table.insert(getHierarchy(self), { ancestor = name })
+	return self
+end
+
+function methods:FindAncestorOfClass(class: string) : HierarchyMethods & InstanceFormat
+	table.insert(getHierarchy(self), { classAncestor = class })
+	return self
+end
+
+function methods:Parent() : HierarchyMethods & InstanceFormat
+	table.insert(getHierarchy(self), { parent = true })
+	return self
+end
+
+function methods:GetChildren(): HierarchyMethods & InstanceFormat
+	table.insert(getHierarchy(self), { children = true })
+	return self
+end
+
+function methods:GetDescendants(): HierarchyMethods & InstanceFormat
+	table.insert(getHierarchy(self), { descendants = true })
+	return self
+end
+
+--methods.__index = methods
 
 return {
 	Tagged = function(tag: string)
